@@ -36,6 +36,35 @@ jobs:
           source: ./
           destination: ./_site
 
+      - name: Keep the 2025 stylesheet URL and verify the entire site
+        env:
+          SITE_REVISION: 107ff81409bb761954876e7cc5cad9bfe3062daf
+        shell: python
+        run: |
+          from hashlib import sha256
+          import os
+          from pathlib import Path
+
+          # Jekyll appends the workflow SHA even when the stylesheet did not change.
+          prefix = b"/multi-corpus-governance-agent/assets/css/style.css?v="
+          generated = prefix + os.environ["GITHUB_SHA"].encode()
+          original = prefix + os.environ["SITE_REVISION"].encode()
+          root = Path("_site")
+          for page in root.rglob("*.html"):
+              content = page.read_bytes()
+              if generated in content:
+                  page.write_bytes(content.replace(generated, original))
+
+          # Baseline: all 124 public files with only the author link corrected
+          # in AUTHORS.html and AUTHORS.md. Include paths to catch additions and removals.
+          digest = sha256()
+          files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+          for path in files:
+              digest.update(path.encode() + b"\0" + sha256((root / path).read_bytes()).digest())
+          if digest.hexdigest() != "5cbfb6e64b5e6eaf6fb6be898610cfa3edb85626eb1cdd350fe5a278cdee6bcf":
+              raise SystemExit("Unexpected changes to the 2025 site. Publication stopped.")
+          print(f"Verified {len(files)} files against the corrected 2025 site.")
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./_site
