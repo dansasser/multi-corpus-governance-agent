@@ -55,7 +55,7 @@ class PublishedSnippet(BaseModel):
     date: str
     tags: List[str] = []
     voice_terms: List[str] = []
-    attribution: str  # e.g., "dansasser.me/article/slug"
+    attribution: str  # e.g., "dansasser.blog/posts/the-sim-one-standard-a-new-architecture-for-governed-cognition/"
     notes: str = ""
     article_id: Optional[str] = None
 
