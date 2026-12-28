@@ -77,7 +77,7 @@ Each context pack bundles selected snippets and metadata into a portable package
   "date": "2024-03-18",
   "tags": ["AI", "workflow", "content"],
   "voice_terms": ["streamline", "creative output"],
-  "attribution": "dansasser.me/blog/ai-workflows",
+  "attribution": "dansasser.blog/posts/the-sim-one-standard-a-new-architecture-for-governed-cognition/",
   "notes": "Anchor for writing mode, matches brand tone"
 }
 ```

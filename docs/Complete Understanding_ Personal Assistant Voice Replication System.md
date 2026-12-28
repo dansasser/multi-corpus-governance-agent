@@ -56,7 +56,7 @@ class SocialSnippet(BaseModel):
 class PublishedSnippet(BaseModel):
     snippet: str
     voice_terms: List[str] = []  # professional terminology, expertise markers
-    attribution: str             # "dansasser.me/article/slug"
+    attribution: str             # "dansasser.blog/posts/the-sim-one-standard-a-new-architecture-for-governed-cognition/"
     article_id: Optional[str] = None
 ```
 
