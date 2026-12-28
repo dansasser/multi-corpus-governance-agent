@@ -43,13 +43,16 @@ jobs:
         run: |
           from hashlib import sha256
           import os
+          from shutil import copytree
           from pathlib import Path
 
           # Jekyll appends the workflow SHA even when the stylesheet did not change.
           prefix = b"/multi-corpus-governance-agent/assets/css/style.css?v="
           generated = prefix + os.environ["GITHUB_SHA"].encode()
           original = prefix + os.environ["SITE_REVISION"].encode()
-          root = Path("_site")
+          # The Jekyll container owns its output. Stage a writable copy.
+          root = Path("_publish")
+          copytree("_site", root)
           for page in root.rglob("*.html"):
               content = page.read_bytes()
               if generated in content:
@@ -67,7 +70,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./_site
+          path: ./_publish
 
   deploy:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
