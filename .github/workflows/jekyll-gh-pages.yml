@@ -1,0 +1,60 @@
+name: Build and deploy the 2025 Pages site
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/jekyll-gh-pages.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified 2025 site with the corrected author link
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the last deployed site
+        uses: actions/checkout@v4
+        with:
+          ref: 107ff81409bb761954876e7cc5cad9bfe3062daf
+
+      - name: Copy only the reviewed AUTHORS.md from the link correction
+        run: |
+          git fetch --no-tags --depth=1 origin b12e665af88081252fc376ac98cf17459471ecf4
+          git show FETCH_HEAD:AUTHORS.md > AUTHORS.md
+          test "$(git hash-object AUTHORS.md)" = 4aae4de757a7c2c819054ebc6fffd62825ea2ef0
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
